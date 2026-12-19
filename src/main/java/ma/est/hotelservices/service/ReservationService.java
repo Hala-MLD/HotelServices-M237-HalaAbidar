@@ -17,10 +17,12 @@ public class ReservationService {
 
     public ReservationService(DisponibiliteService disponibiliteService,
                               NotificationService notificationService) {
+        if (disponibiliteService == null || notificationService == null) {
+            throw new IllegalArgumentException("Les services ne doivent pas être null.");
+        }
         this.disponibiliteService = disponibiliteService;
         this.notificationService = notificationService;
     }
-
     public Reservation reserver(Chambre chambre, Demande demande, String idClient) {
         if (idClient == null || idClient.isBlank()) {
             throw new IllegalArgumentException("Le client générique est obligatoire.");
@@ -76,7 +78,7 @@ public class ReservationService {
             return null;
         }
         for (Reservation reservation : reservations) {
-            if (reservation.getId() == idReservation) {
+            if (reservation.getId().equals(idReservation)) {
                 return reservation;
             }
         }
