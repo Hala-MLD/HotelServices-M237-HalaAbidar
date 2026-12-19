@@ -1,3 +1,4 @@
+
 package ma.est.hotelservices.service;
 
 import java.util.List;
@@ -10,26 +11,40 @@ public class DisponibiliteService {
 
     public boolean disponible(Chambre chambre, Demande demande,
                               List<Reservation> reservations) {
-        if (chambre == null) {
+        if (!demandeValide(chambre, demande)) {
             return false;
         }
-        if (demande == null) {
+
+        return !aUnConflit(chambre, demande, reservations);
+    }
+
+    private boolean demandeValide(Chambre chambre, Demande demande) {
+        if (chambre == null || demande == null) {
             return false;
         }
+
         if (!demande.datesValides()) {
             return false;
         }
-        if (demande.getNombrePersonnes() <= 0
-                || demande.getNombrePersonnes() > chambre.getCapacite()) {
+
+        int nombrePersonnes = demande.getNombrePersonnes();
+
+        return nombrePersonnes > 0
+                && nombrePersonnes <= chambre.getCapacite();
+    }
+
+    private boolean aUnConflit(Chambre chambre, Demande demande,
+                               List<Reservation> reservations) {
+        if (reservations == null) {
             return false;
         }
-        if (reservations != null) {
-            for (Reservation reservation : reservations) {
-                if (reservation.estEnConflit(chambre, demande)) {
-                    return false;
-                }
+
+        for (Reservation reservation : reservations) {
+            if (reservation.estEnConflit(chambre, demande)) {
+                return true;
             }
         }
-        return true;
+
+        return false;
     }
 }
